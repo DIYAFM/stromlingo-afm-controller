@@ -28,6 +28,9 @@
 #define FW_MAJOR 1
 #define FW_MINOR 3
 
+// Release version string, reported by the 'Q' version query (see sendVersion).
+#define FW_VERSION_STRING "Stromlingo_FastSine 2027.1"
+
 // Packet types (Arduino -> Host)
 #define MSG_INFO 0x01
 #define MSG_ACK  0x02
@@ -302,6 +305,23 @@ static void sendInfo(void) {
   uint8_t nlen = sizeof(name) - 1;
   memcpy(&p[4], name, nlen);
   uint16_t pktLen = finalizePacket(b, MSG_INFO, 4 + nlen);
+  startTx(writeBuf, pktLen);
+  writeBuf ^= 1;
+}
+
+// Version query reply: packet type 0x0A, payload = FW_MAJOR, FW_MINOR, then the ASCII
+// version string. The ID handshake (type 0x01, name "Stromlingo_FastSine") is unchanged,
+// so older control software keeps working; it simply ignores packet type 0x0A.
+#define MSG_VERSION 0x0A
+static void sendVersion(void) {
+  uint8_t *b = txBuf[writeBuf];
+  uint8_t *p = &b[5];
+  p[0] = FW_MAJOR;
+  p[1] = FW_MINOR;
+  const char ver[] = FW_VERSION_STRING;
+  uint8_t vlen = sizeof(ver) - 1;
+  memcpy(&p[2], ver, vlen);
+  uint16_t pktLen = finalizePacket(b, MSG_VERSION, 2 + vlen);
   startTx(writeBuf, pktLen);
   writeBuf ^= 1;
 }
@@ -932,6 +952,11 @@ static void handleCommand(const char *line) {
     case 'V':
     case 'v':
       sendInfo();
+      break;
+
+    case 'Q':
+    case 'q':
+      sendVersion();
       break;
 
     case 'C':
