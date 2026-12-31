@@ -61,6 +61,13 @@ Recommended scan settings stated in the accompanying documentation: up to 15 Hz 
 - PNG and CSV exports include the scan parameters, export date, software version and firmware version: a header block of `#` lines in the CSV, and tEXt chunks in the PNG.
 - `Export Settings` and `Import Settings` save and restore the stored calibration, linearization and phase settings (the `stromlingo_ctrl_*` entries) as a JSON file.
 
+## AI agent ready
+
+This repository provides agent context, a documented serial protocol and a JSON tool schema in [ai-agent/](ai-agent/).
+Users can use these files to let their own AI agent drive the instrument through Web Serial or a serial library.
+See also [AGENTS.md](AGENTS.md) for an overview of the documentation and the safety requirements.
+This material is provided as documentation; users must supervise the instrument at all times.
+
 ## The instrument at a glance
 
 - Nanometre-resolution atomic force microscope based on CD/DVD optical pickup units (Blu-ray coming soon).
