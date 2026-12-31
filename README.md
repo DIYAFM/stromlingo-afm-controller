@@ -10,7 +10,6 @@ Teaching and research groups can read the controller code, change it and write t
 
 ## Repository contents
 
-- `arduino/Streamlined_AFM_Controller_v4.ino`: firmware for the Python control software.
 - `arduino/2025_Arduino_Firmware_for_HTML_Control.ino`: firmware for the HTML control interface (2025).
 - `arduino/legacy-java/`: earlier firmware for the Java control software.
 - `labview/`: educational LabVIEW example, with the VI and its project file.
@@ -45,9 +44,18 @@ Recommended scan settings stated in the accompanying documentation: up to 15 Hz 
 1. Download `html-control/Stromlingo_FastSine_2027.1.html` and open it in desktop Chrome or Edge.
 2. Keep the baud rate selector at **1,000,000 baud**.
 3. Click **Connect USB** and select the Arduino Nano serial port.
-4. After the Nano resets, the status badge shows the connection and the firmware badge shows **FW: v1.3**. The live focus error signal starts automatically.
+4. After the Nano resets, the status badge shows the connection and the firmware badge shows **FW: Stromlingo_FastSine 2027.1** (or **FW: v1.3** with earlier firmware that does not answer the version query). The live focus error signal starts automatically.
 5. Use the Focus and Stabilizer Assistant to align the focus, then set the resolution and line rate in **Scan Control** and click **Start Scan**.
 6. Without hardware, click **Simulator** to try the interface offline.
+
+### What's new in 2027.1
+
+- Startup splash screen with the Strømlinet Nano logo, the name Strømlingo FastSine 2027.1 and the website address. It fades out after about 1.5 seconds or when clicked. The logo also appears in the header.
+- Firmware version query: after the ID handshake, the control software sends `Q`. Firmware that supports the query answers with packet type 0x0A containing the version string `Stromlingo_FastSine 2027.1`, which is shown in the firmware badge. The ID handshake itself is unchanged (packet type 0x01, name `Stromlingo_FastSine`, version 1.3), so earlier firmware still connects and simply keeps showing `FW: v1.3`.
+- Automatic disconnect detection for USB unplug, read or write errors, and a port closed by the device. A banner with a `Reconnect` button appears, and a scan in progress is stopped.
+- Scan parameter checks: Nx (4 to 256, multiple of 4), Ny (1 to 256), line rate (firmware range 0.2 to 500 Hz) and turnaround crop (0 to 20 %). Invalid values are marked and block `Start Scan`. A line rate above the estimated ADC or UART ceiling shows a warning.
+- PNG and CSV exports include the scan parameters, export date, software version and firmware version: a header block of `#` lines in the CSV, and tEXt chunks in the PNG.
+- `Export Settings` and `Import Settings` save and restore the stored calibration, linearization and phase settings (the `stromlingo_ctrl_*` entries) as a JSON file.
 
 ## The instrument at a glance
 
@@ -73,6 +81,12 @@ A high-speed controller upgrade was published by a university research team in H
 - [Instrument specification](https://www.stromlinet-nano.com/instrument)
 - [AFM for teaching](https://www.stromlinet-nano.com/teaching)
 - [Request a quote](https://www.stromlinet-nano.com/quote)
+
+## Legacy (old versions, not maintained)
+
+Strømlingo FastSine 2027.1 is the current control software, used with the Strømlingo FastSine firmware v1.3.
+
+- `arduino/legacy-python/Streamlined_AFM_Controller_v4.ino`: older firmware kept for reference only. It is not maintained.
 
 ## License
 
