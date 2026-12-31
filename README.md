@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://www.stromlinet-nano.com/"><img src="assets/stromlinet-nano-logo.png" alt="Stromlinet Nano" width="420"></a>
+</p>
+
 # Strømlingo DIY AFM controller
 
 The [Strømlingo DIY AFM](https://www.stromlinet-nano.com/open-source) is a nanometre-resolution atomic force microscope built on an open framework by Stromlinet Nano. Its Arduino-based controller code is open source and supplied with every purchase; the instrument itself is not fully open source. Read the full explanation on the [open-source page](https://www.stromlinet-nano.com/open-source).
