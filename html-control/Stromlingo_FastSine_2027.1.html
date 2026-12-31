@@ -128,11 +128,37 @@
   #fesGaugeCentre { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #22d3ee; display: none; pointer-events: none; }
 
   @media(max-width:860px) { .fes-panel {margin:12px;} .fes-main {grid-template-columns:1fr;} }
+
+  /* Startup splash (2027.1 update) */
+  #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); cursor: pointer; opacity: 1; transition: opacity 0.45s ease; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  #splash img { width: 350px; max-width: 80vw; height: auto; }
+  #splash .sp-title { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+  #splash .sp-title span { color: var(--accent); font-weight: 500; }
+  #splash .sp-site { color: var(--muted); font-size: 13px; }
+  .brand-logo { height: 24px; width: auto; display: block; }
+  /* Disconnect banner */
+  #discBanner { display: none; align-items: center; gap: 12px; flex-wrap: wrap; padding: 9px 16px; background: rgba(239,68,68,0.16); border-bottom: 1px solid #ef4444; color: #fecaca; font-weight: 600; }
+  #discBanner.show { display: flex; }
+  #discBanner button { background: #ef4444; border-color: #ef4444; color: #fff; font-weight: 700; }
+  #discBanner .sm-note { font-weight: 400; color: #fecaca; }
+  /* Parameter warnings */
+  .param-msg { display: none; margin: 4px 0 6px; padding: 6px 9px; border-radius: 5px; font-size: 11px; border: 1px solid var(--border); }
+  .param-msg.warn { display: block; border-color: #f59e0b; background: rgba(245,158,11,0.12); color: #fde68a; }
+  .param-msg.err { display: block; border-color: #ef4444; background: rgba(239,68,68,0.16); color: #fecaca; font-weight: 600; }
+  input.invalid, select.invalid { border-color: #ef4444 !important; outline: 1px solid #ef4444; }
+  .settings-row { display: flex; gap: 6px; margin-top: 8px; }
 </style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="Strømlingo FastSine 2027.1">
+  <img src="data:image/png;base64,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" alt="Strømlinet Nano" width="350" height="49">
+  <div class="sp-title">Strømlingo FastSine <span>2027.1</span></div>
+  <div class="sp-site">www.stromlinet-nano.com</div>
+</div>
 <header>
   <div class="brand">
+    <img class="brand-logo" src="data:image/png;base64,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" alt="Strømlinet Nano" width="350" height="49">
     <h1>Strømlingo FastSine <span style="color:var(--accent);font-weight:500;">2027.1</span></h1>
     <span class="brand-co">Strømlinet Nano</span>
     <span id="statusBadge" class="badge">Disconnected</span>
@@ -149,6 +175,11 @@
     <button id="btnSim" data-i18n="sim">Simulator</button>
   </div>
 </header>
+<div id="discBanner" role="alert">
+  <span id="discBannerText">Connection lost.</span>
+  <button id="btnReconnect">Reconnect</button>
+  <button id="btnDiscDismiss" class="sm">Dismiss</button>
+</div>
 <div class="stats-bar">
   <div class="stat"><span class="k" data-i18n="stBaud">Baud</span><span class="v" id="stBaud">--</span></div>
   <div class="stat"><span class="k" data-i18n="stRate">Throughput</span><span class="v" id="stBps">0.0 KB/s</span></div>
@@ -413,6 +444,7 @@
         <label><span data-i18n="lineRate">Target Line Rate (Hz)</span>: <strong id="lblHz" style="color:var(--text);font-family:var(--mono)">20.0 Hz</strong></label>
         <input id="rngHz" type="range" min="0.5" max="155" step="0.5" value="20">
         <div class="hint" id="lblEstFrame">Est. frame: 6.40 s</div>
+      <div class="param-msg" id="scanParamMsg" role="status"></div>
       </div></div>
       <div class="row">
         <div class="col"><label data-i18n="adcSpeed">ADC Prescaler</label>
@@ -473,6 +505,11 @@
         <button id="btnExpGsf" style="flex:1" disabled>Gwyddion .gsf</button>
       </div>
       <div class="hint" style="margin-top:6px;" data-i18n="rawNote">Display filters never modify raw ADC data.</div>
+      <div class="settings-row">
+        <button id="btnSettingsExport" class="sm" style="flex:1" title="Save calibration, linearization and phase settings to a JSON file">Export Settings</button>
+        <button id="btnSettingsImport" class="sm" style="flex:1" title="Load settings from a JSON file">Import Settings</button>
+        <input type="file" id="settingsFile" accept=".json,application/json" style="display:none">
+      </div>
     </div>
   </div>
   <div class="stage-wrap">
@@ -548,7 +585,8 @@
 (() => {
   "use strict";
   const SYNC0 = 0xAA, SYNC1 = 0x55;
-  const MSG_INFO = 0x01, MSG_ACK = 0x02, MSG_LINE = 0x03, MSG_DONE = 0x04, MSG_FES = 0x05, MSG_FES_STREAM = 0x06, MSG_FES_STATUS = 0x07, MSG_RETRACE = 0x08, MSG_FULL_PERIOD = 0x09;
+  const MSG_INFO = 0x01, MSG_ACK = 0x02, MSG_LINE = 0x03, MSG_DONE = 0x04, MSG_FES = 0x05, MSG_FES_STREAM = 0x06, MSG_FES_STATUS = 0x07, MSG_RETRACE = 0x08, MSG_FULL_PERIOD = 0x09, MSG_VERSION = 0x0A;
+  const SOFTWARE_NAME = "Strømlingo FastSine 2027.1";
 
   function crc16(bytes, start, len) {
     let crc = 0xFFFF;
@@ -981,6 +1019,19 @@
         $("stBaud").textContent = baudKhz + "k";
         log("Handshake OK: " + state.fwInfo);
         fesHandshake(maj, min); lin.fwMajor = maj; lin.fwMinor = min;
+        state.fwVersion = ""; state.fwIdName = name; state.fwMajor = maj; state.fwMinor = min;
+        // Ask for the release version string (command 'Q'). Firmware without the query ignores it.
+        setTimeout(() => { if (state.connected) sendCmd("Q"); }, 60);
+      } else if (type === MSG_VERSION) {
+        if (payload.length > 2) {
+          const ver = new TextDecoder().decode(payload.subarray(2)).replace(/\0+$/, "").trim();
+          if (ver) {
+            state.fwVersion = ver;
+            $("fwBadge").textContent = "FW: " + ver;
+            $("fwBadge").title = state.fwInfo;
+            log("Firmware version: " + ver);
+          }
+        }
       } else if (type === MSG_ACK) {
         const nx = payload[0] | (payload[1] << 8), ny = payload[2] | (payload[3] << 8);
         const lus = (payload[4] | (payload[5] << 8) | (payload[6] << 16) | (payload[7] << 24)) >>> 0;
@@ -1045,7 +1096,8 @@
       if (state.writer === writer) return writer.write(data);
     });
     serialWriteChain = job;
-    await job;
+    try { await job; }
+    catch (err) { if (state.connected && !state.simMode) await handleSerialLost("Serial write failed: " + (err.message || err)); }
   }
 
   async function openPort(port) {
@@ -1069,9 +1121,11 @@
             }
           } finally { state.reader.releaseLock(); state.reader = null; }
         }
-      } catch (err) { log("Serial read ended: " + (err.message || err)); await disconnectSerial(true); }
+      } catch (err) { if (state.port === port) await handleSerialLost("Serial read error: " + (err.message || err)); }
+      if (state.port === port && state.readLoopActive && state.connected && !state.simMode) await handleSerialLost("Serial connection closed by the device.");
     })();
-    setTimeout(() => { if (state.connected && !state.simMode) sendCmd("V"); }, 1600);
+    setTimeout(() => { if (state.connected && !state.simMode && state.port === port) sendCmd("V"); }, 1600);
+    hideDisconnectBanner();
   }
 
   async function disconnectSerial(silent) {
@@ -1082,18 +1136,53 @@
     try { if (state.port) await state.port.close(); } catch (e) {}
     state.port = null; state.connected = false;
     $("statusBadge").textContent = "Disconnected"; $("statusBadge").className = "badge";
-    $("fwBadge").textContent = "FW: --"; updateButtons(); applyLang();
+    $("fwBadge").textContent = "FW: --"; $("fwBadge").title = ""; state.fwVersion = ""; updateButtons(); applyLang();
     if (!silent) log("Disconnected.");
   }
 
+  // Unexpected loss of the serial link (USB unplug, read error, write error, device closed the port).
+  let serialLostBusy = false;
+  async function handleSerialLost(reason) {
+    if (serialLostBusy || state.simMode || (!state.connected && !state.port)) return;
+    serialLostBusy = true;
+    try {
+      const wasScanning = state.scanning;
+      $("chkContinuous").checked = false;
+      state.scanning = false;
+      log("Connection lost: " + reason + (wasScanning ? " Scan stopped." : ""));
+      await disconnectSerial(true);
+      $("statusBadge").textContent = "Disconnected"; $("statusBadge").className = "badge err";
+      showDisconnectBanner(reason, wasScanning);
+    } finally { serialLostBusy = false; }
+  }
+  function showDisconnectBanner(reason, wasScanning) {
+    $("discBannerText").textContent = "Connection lost: " + reason + (wasScanning ? " The scan in progress was stopped." : "");
+    $("discBanner").classList.add("show");
+  }
+  function hideDisconnectBanner() { const b = $("discBanner"); if (b) b.classList.remove("show"); }
+
   if ("serial" in navigator) {
     navigator.serial.addEventListener("disconnect", e => {
-      if (state.port && e.target === state.port) { log("USB device unplugged."); disconnectSerial(true); }
+      if (state.port && e.target === state.port) { handleSerialLost("USB device unplugged."); }
     });
     navigator.serial.getPorts().then(ports => {
       if (ports.length > 0) log("Found " + ports.length + " previously granted USB port(s). Click Connect USB.");
     }).catch(() => {});
   }
+
+  $("btnDiscDismiss").onclick = hideDisconnectBanner;
+  $("btnReconnect").onclick = async () => {
+    if (!("serial" in navigator)) { alert("Web Serial API not supported. Use Chrome or Edge on desktop."); return; }
+    if (state.simMode) exitSimulator();
+    if (state.connected) return;
+    // Prefer a port the user already granted, so reconnecting needs no new selection when possible.
+    try {
+      const ports = await navigator.serial.getPorts();
+      if (ports.length === 1) { await openPort(ports[0]); log("Reconnected."); return; }
+    } catch (e) { log("Reconnect to previous port failed: " + (e.message || e)); }
+    try { const port = await navigator.serial.requestPort(); await openPort(port); log("Reconnected."); }
+    catch (e) { log("Reconnect canceled/failed: " + (e.message || e)); }
+  };
 
   $("btnConnect").onclick = async () => {
     if (state.simMode) exitSimulator();
@@ -1184,6 +1273,11 @@
     if (c === "D") { simAdvUs = parseFloat(parts[1]) || 0; return; }
     if (c === "M") { simCfg.scanMode = parseInt(parts[1],10)||0; if (parts[2]) simCfg.fullM = parseInt(parts[2],10)||512; return; }
     if (c === "S" || c === "E") simFesCmd(c, parts);
+    if (c === "Q") {
+      const ver = new TextEncoder().encode("Stromlingo_Sim 2027.1 (simulator)"), p = new Uint8Array(2 + ver.length);
+      p[0]=1; p[1]=3; p.set(ver, 2); makeSimPacket(MSG_VERSION, p);
+      return;
+    }
     if (c === "V") {
       const name = new TextEncoder().encode("Stromlingo_Sim"), p = new Uint8Array(4 + name.length);
       p[0]=1; p[1]=3; p[2]=0xE8; p[3]=0x03; p.set(name, 4); makeSimPacket(MSG_INFO, p);
@@ -1251,12 +1345,14 @@
 
   async function startScan() {
     if (!state.connected) return;
+    if (!validateScanParams(true)) { log("Scan not started: check the scan parameters."); return; }
     const { nx, ny } = getTargetRes();
     const hz = parseFloat($("rngHz").value), lineUs = Math.round(1e6 / hz);
     const presc = parseInt($("selPresc").value, 10), avg = parseInt($("selAvg").value, 10);
     state.nx = nx; state.ny = ny; state.raw = new Uint16Array(nx * ny);
     state.linesRecv = 0; state.expectedLine = 0; state.lastRow = 0; state.scanning = true;
     state.scanStartTs = performance.now(); $("progBar").style.width = "0%"; updateButtons();
+    state.scanMeta = captureScanMeta(nx, ny);
     fp.active = isFullPeriodMode();
     if (fp.active) {
       const M = getFpM(nx);
@@ -1385,6 +1481,7 @@
       "# Calibration_nm_per_px_Y: " + (sc ? sc.y.toFixed(3) : "uncalibrated"),
       "# ScanArea_um: " + (sc ? (sc.fovXum.toFixed(3) + " x " + sc.fovYum.toFixed(3)) : "uncalibrated")
     ];
+    for (const [k, v] of Object.entries(scanMetadataObject(sc))) lines.splice(lines.length, 0, "# " + k + ": " + v);
     for (let y = 0; y < state.ny; y++) {
       const off = y * state.nx, row = [];
       const srcCsv = ($("chkLinCsv") && $("chkLinCsv").checked && lin.corrected) ? lin.corrected : state.raw;
@@ -1400,7 +1497,13 @@
     ctx.fillStyle = "#e6edf5"; ctx.font = "12px monospace";
     const sc = getScaleNmPerPx();
     ctx.fillText(sc ? ("Strømlingo DIY AFM | " + state.nx + "×" + state.ny + " | " + sc.fovXum.toFixed(2) + "×" + sc.fovYum.toFixed(2) + " µm") : ("Strømlingo DIY AFM | " + state.nx + "×" + state.ny + " | Uncalibrated"), 20, 524);
-    out.toBlob(b => downloadBlob(b, tsName("png")), "image/png");
+    const meta = scanMetadataObject(sc);
+    out.toBlob(async b => {
+      try {
+        const bytes = new Uint8Array(await b.arrayBuffer());
+        downloadBlob(new Blob([pngInsertText(bytes, meta)], { type: "image/png" }), tsName("png"));
+      } catch (e) { log("PNG metadata could not be added: " + (e.message || e)); downloadBlob(b, tsName("png")); }
+    }, "image/png");
   };
   $("btnExpGsf").onclick = () => {
     const sc = getScaleNmPerPx();
@@ -3312,6 +3415,198 @@
 
   window.__AFM = { fp, cutFullPeriod, estimateFullPeriodPhase, simFullPeriodRow, handleFullPeriodPacket, fpMaxHz, straightness,  crc16, pack10, unpack10, PacketParser, analyzeDvdFft, state, enterSimulator, startScan, runCalibration, decodeFesStream, scope, drawFes, buildFesCsv, simFesGenerate, simFesCmd, makeSimPacket, lin, estimateLinearization, measurePhaseLag, runLinearization, runPhaseMeasure, applyLutToImage, rebuildCorrected, activeImage, softwarePhaseCorrect, nonlinStats, simFes, focusAst, faOnSample, faRecomputeSweep, faEvaluateLive, faUpdateUi, faReset, pushFes };
   updateFpUiVisibility(); updateSpeedEstimate(); refreshCalLabel(); renderImage(); applyLang();
+  // ===================== 2027.1 UPDATE: splash, validation, metadata, settings =====================
+  // --- Startup splash: fades after about 1.5 s or on click ---
+  (function initSplash() {
+    const sp = $("splash"); if (!sp) return;
+    let gone = false;
+    const hide = () => { if (gone) return; gone = true; sp.classList.add("hide"); setTimeout(() => { sp.style.display = "none"; }, 500); };
+    sp.addEventListener("click", hide);
+    setTimeout(hide, 1500);
+  })();
+
+  // --- Scan parameter validation (limits implied by the firmware and this interface) ---
+  // Firmware 'C': nx 4..256 (rounded down to a multiple of 4), ny 1..256, line period 2000..5000000 us.
+  // Firmware 'M': samples per period M 64..1024, multiple of 4. Turnaround crop input: 0..20 %.
+  function validateScanParams(showBlock) {
+    const errors = [], warns = [];
+    const bad = [];
+    const mark = (id, isBad) => { const el = $(id); if (el) el.classList.toggle("invalid", !!isBad); };
+    ["inpNx", "inpNy", "inpFpCrop", "rngHz"].forEach(id => mark(id, false));
+    if ($("resPreset").value === "custom") {
+      const nxRaw = $("inpNx").value.trim(), nyRaw = $("inpNy").value.trim();
+      const nx = Number(nxRaw), ny = Number(nyRaw);
+      if (nxRaw === "" || !isFinite(nx) || !Number.isInteger(nx)) { errors.push("Nx must be a whole number from 4 to 256."); bad.push("inpNx"); }
+      else if (nx < 4 || nx > 256) { errors.push("Nx must be between 4 and 256 (got " + nx + ")."); bad.push("inpNx"); }
+      else if (nx % 4 !== 0) { errors.push("Nx must be a multiple of 4 (got " + nx + "); the firmware would use " + (nx & ~3) + "."); bad.push("inpNx"); }
+      if (nyRaw === "" || !isFinite(ny) || !Number.isInteger(ny)) { errors.push("Ny must be a whole number from 1 to 256."); bad.push("inpNy"); }
+      else if (ny < 1 || ny > 256) { errors.push("Ny must be between 1 and 256 (got " + ny + ")."); bad.push("inpNy"); }
+    }
+    const hz = parseFloat($("rngHz").value);
+    if (!isFinite(hz) || hz <= 0) { errors.push("Line rate must be a positive number."); bad.push("rngHz"); }
+    else {
+      const lineUs = Math.round(1e6 / hz);
+      if (lineUs < 2000 || lineUs > 5000000) { errors.push("Line rate " + hz + " Hz is outside the firmware range (0.2 to 500 Hz)."); bad.push("rngHz"); }
+      const { nx } = getTargetRes();
+      const presc = parseInt($("selPresc").value, 10), avg = parseInt($("selAvg").value, 10);
+      if (isFullPeriodMode()) {
+        const M = getFpM(nx);
+        if (M < 64 || M > 1024) { errors.push("Samples per period M=" + M + " is outside 64..1024."); }
+        const lim = fpMaxHz(M, presc, avg);
+        if (hz > lim.maxHz) warns.push("Line rate " + hz.toFixed(1) + " Hz is above the estimated " + lim.limit + " ceiling of " + lim.maxHz.toFixed(1) + " Hz for M=" + M + "; the firmware will run slower than requested.");
+      } else {
+        const adcUs = (presc === 16 ? 14 : presc === 32 ? 27 : presc === 64 ? 54 : 108) * avg;
+        const centerFrac = (163 / 65536) * (256 / nx);
+        const maxHz = 1e6 / Math.ceil(((adcUs + 4) / centerFrac) * 2);
+        if (hz > maxHz) warns.push("Line rate " + hz.toFixed(1) + " Hz is above the estimated ADC ceiling of " + maxHz.toFixed(1) + " Hz; the firmware will run slower than requested.");
+      }
+    }
+    if (isFullPeriodMode() && $("inpFpCrop")) {
+      const cRaw = $("inpFpCrop").value.trim(), c = Number(cRaw);
+      if (cRaw === "" || !isFinite(c)) { errors.push("Turnaround crop must be a number from 0 to 20 %."); bad.push("inpFpCrop"); }
+      else if (c < 0 || c > 20) { errors.push("Turnaround crop must be between 0 and 20 % (got " + c + ")."); bad.push("inpFpCrop"); }
+    }
+    bad.forEach(id => mark(id, true));
+    const box = $("scanParamMsg");
+    if (box) {
+      const lines = errors.map(e => "✖ " + e).concat(warns.map(w => "⚠ " + w));
+      box.textContent = lines.join("  ");
+      box.className = "param-msg" + (errors.length ? " err" : (warns.length ? " warn" : ""));
+    }
+    return errors.length === 0;
+  }
+  ["inpNx", "inpNy", "rngHz", "inpFpCrop", "selPresc", "selAvg", "resPreset", "selScanMode", "selFpOversample"].forEach(id => {
+    const el = $(id); if (!el) return;
+    el.addEventListener("input", () => validateScanParams(false));
+    el.addEventListener("change", () => validateScanParams(false));
+  });
+  validateScanParams(false);
+
+  // --- Scan metadata for exports ---
+  function captureScanMeta(nx, ny) {
+    const hz = parseFloat($("rngHz").value);
+    const fpMode = isFullPeriodMode();
+    return {
+      scan_started: new Date().toISOString(),
+      source: state.simMode ? "Simulator" : "USB",
+      scan_mode: fpMode ? "v1.3 Full-Period Sine (uniform-time phase cut)" : "v1.2 Trace-Only Sine (arccos dwell)",
+      nx: nx, ny: ny,
+      resolution_preset: $("resPreset").value,
+      target_line_rate_hz: hz,
+      line_period_us: Math.round(1e6 / hz),
+      adc_prescaler: parseInt($("selPresc").value, 10),
+      adc_averaging: parseInt($("selAvg").value, 10),
+      samples_per_period_M: fpMode ? getFpM(nx) : "",
+      turnaround_crop_percent: fpMode && $("inpFpCrop") ? $("inpFpCrop").value : "",
+      retrace_capture: $("chkRetrace") ? ($("chkRetrace").checked ? "on" : "off") : "",
+      baud_rate: state.simMode ? "" : $("baudSelect").value
+    };
+  }
+  function firmwareVersionText() {
+    if (state.fwVersion) return state.fwVersion;
+    if (state.fwInfo && state.fwInfo !== "--") return state.fwInfo + " (release version not reported)";
+    return "not connected";
+  }
+  function scanMetadataObject(sc) {
+    const m = state.scanMeta || captureScanMeta(state.nx, state.ny);
+    const out = {
+      Software: SOFTWARE_NAME,
+      Firmware: firmwareVersionText(),
+      Export_date: new Date().toISOString(),
+      Scan_started: m.scan_started,
+      Source: state.scanMeta ? m.source : (state.simMode ? "Simulator" : (state.connected ? "USB" : "not connected")),
+      Scan_mode: m.scan_mode,
+      Resolution: m.nx + " x " + m.ny,
+      Target_line_rate_Hz: m.target_line_rate_hz,
+      Line_period_us: m.line_period_us,
+      Last_measured_line_period_us: state.lastLineUs,
+      ADC_prescaler: m.adc_prescaler,
+      ADC_averaging: m.adc_averaging
+    };
+    if (m.samples_per_period_M !== "") out.Samples_per_period_M = m.samples_per_period_M;
+    if (m.turnaround_crop_percent !== "") out.Turnaround_crop_percent = m.turnaround_crop_percent;
+    if (m.retrace_capture !== "") out.Retrace_capture = m.retrace_capture;
+    if (m.baud_rate !== "") out.Baud_rate = m.baud_rate;
+    out.Calibration_nm_per_px = sc ? (sc.x.toFixed(3) + " / " + sc.y.toFixed(3)) : "uncalibrated";
+    out.Display_filters = ["colormap=" + $("selCmap").value, $("chkFlatten").checked ? "line flatten" : "", $("chkPlane").checked ? "plane level" : ""].filter(Boolean).join(", ");
+    return out;
+  }
+
+  // --- PNG tEXt insertion (Latin-1 keywords/values, CRC-32 per PNG spec) ---
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+  function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function latin1(str) { const out = []; for (const ch of String(str)) { const c = ch.codePointAt(0); out.push(c < 256 ? c : 0x3F); } return out; }
+  function pngChunk(type, data) {
+    const out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
+    dv.setUint32(0, data.length);
+    for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+    out.set(data, 8);
+    dv.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+    return out;
+  }
+  function pngInsertText(png, meta) {
+    const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+    for (let i = 0; i < 8; i++) if (png[i] !== sig[i]) throw new Error("not a PNG");
+    const ihdrLen = new DataView(png.buffer, png.byteOffset).getUint32(8);
+    const insertAt = 8 + 12 + ihdrLen; // right after IHDR
+    const chunks = [];
+    const add = (k, v) => chunks.push(pngChunk("tEXt", new Uint8Array([...latin1(k), 0, ...latin1(v)])));
+    add("Software", meta.Software || SOFTWARE_NAME);
+    if (meta.Firmware) add("Firmware", meta.Firmware);
+    add("Creation Time", meta.Export_date || new Date().toISOString());
+    add("Description", Object.entries(meta).map(([k, v]) => k + "=" + v).join("; "));
+    for (const [k, v] of Object.entries(meta)) add(k, v);
+    const extra = chunks.reduce((a, c) => a + c.length, 0);
+    const out = new Uint8Array(png.length + extra);
+    out.set(png.subarray(0, insertAt), 0);
+    let p = insertAt;
+    for (const c of chunks) { out.set(c, p); p += c.length; }
+    out.set(png.subarray(insertAt), p);
+    return out;
+  }
+
+  // --- Settings export / import (stromlingo_ctrl_* localStorage entries) ---
+  const SETTINGS_FORMAT = "stromlingo-fastsine-settings";
+  function collectSettings() {
+    const out = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("stromlingo_ctrl_")) out[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  $("btnSettingsExport").onclick = () => {
+    const doc = { format: SETTINGS_FORMAT, version: 1, software: SOFTWARE_NAME, firmware: firmwareVersionText(), exported: new Date().toISOString(), settings: collectSettings() };
+    const d = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    downloadBlob(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" }), "Stromlingo_FastSine_settings_" + d + ".json");
+    log("Settings exported (" + Object.keys(doc.settings).length + " entries).");
+  };
+  $("btnSettingsImport").onclick = () => $("settingsFile").click();
+  $("settingsFile").onchange = async () => {
+    const file = $("settingsFile").files && $("settingsFile").files[0];
+    $("settingsFile").value = "";
+    if (!file) return;
+    try {
+      const doc = JSON.parse(await file.text());
+      const st = doc && doc.format === SETTINGS_FORMAT ? doc.settings : doc;
+      if (!st || typeof st !== "object" || Array.isArray(st)) throw new Error("not a settings file");
+      const keys = Object.keys(st).filter(k => k.startsWith("stromlingo_ctrl_"));
+      if (!keys.length) throw new Error("no Strømlingo FastSine settings found");
+      for (const k of keys) {
+        const v = st[k];
+        if (v === null) localStorage.removeItem(k);
+        else localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+      }
+      log("Settings imported (" + keys.length + " entries). Reloading.");
+      alert("Imported " + keys.length + " setting(s). The page will reload to apply them.");
+      location.reload();
+    } catch (e) { log("Settings import failed: " + (e.message || e)); alert("Settings import failed: " + (e.message || e)); }
+  };
+
+  Object.assign(window.__AFM, { validateScanParams, scanMetadataObject, pngInsertText, collectSettings, handleSerialLost, SOFTWARE_NAME });
+
   log("Ready. Connect Arduino Nano via USB or click Simulator to test.");
 })();
 </script>
