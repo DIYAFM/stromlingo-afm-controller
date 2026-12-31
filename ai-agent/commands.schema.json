@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.stromlinet-nano.com/schemas/stromlingo-fastsine-2027.1-commands.schema.json",
+  "title": "Strømlingo DIY AFM: AI agent operations for Strømlingo FastSine firmware v1.3 and control software 2027.1",
+  "description": "Tool definitions for an AI agent that operates the Strømlingo DIY AFM. Each tool maps to an ASCII serial command of the firmware or to a step in the Strømlingo FastSine 2027.1 control software. Limits are taken from arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino and html-control/Stromlingo_FastSine_2027.1.html (paths relative to the repository root). Tools marked requires_human_confirmation must not be executed until a person has confirmed the probe and sample state. The firmware has no Z or approach command.",
+  "x_serial": {
+    "baud_rate": 1000000,
+    "data_bits": 8,
+    "parity": "none",
+    "stop_bits": 1,
+    "command_terminator": "\\n",
+    "packet_sync": [
+      "0xAA",
+      "0x55"
+    ],
+    "crc": "CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF), little endian",
+    "endianness": "little"
+  },
+  "x_safety_rules": [
+    "A person must be present while the instrument is operated.",
+    "Ask the person to confirm the imaging mode and the probe/sample state before start_scan.",
+    "Never drive Z or perform an approach: the firmware has no such command; approach is done by hand by the person.",
+    "Stop on disconnect; do not restart a scan automatically.",
+    "Keep all parameters within the limits in this file.",
+    "Physical alignment (VCM Z, VCM X, precision screws, stabilizer switch) is done by the person."
+  ],
+  "tools": [
+    {
+      "name": "connect",
+      "description": "Open the serial port of the Arduino Nano controller. Opening the port resets the Nano; wait about 1600 ms before sending commands. Only one program can use the port at a time.",
+      "route": "direct_serial",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "port": {
+            "type": "string",
+            "description": "Serial port name or a port chosen by the person in the browser dialog."
+          },
+          "baud_rate": {
+            "type": "integer",
+            "enum": [
+              1000000
+            ],
+            "default": 1000000,
+            "description": "The firmware is compiled for 1,000,000 baud."
+          }
+        },
+        "required": [
+          "baud_rate"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "disconnect",
+      "description": "Close the serial port. Send stop_scan first if a scan is running.",
+      "route": "direct_serial",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "identify",
+      "description": "ID handshake. Sends 'V' and waits for packet 0x01 INFO.",
+      "route": "direct_serial",
+      "serial_command": "V\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "packet_type": {
+            "const": "0x01"
+          },
+          "firmware_major": {
+            "type": "integer",
+            "const": 1
+          },
+          "firmware_minor": {
+            "type": "integer",
+            "const": 3
+          },
+          "baud_khz": {
+            "type": "integer",
+            "const": 1000
+          },
+          "name": {
+            "type": "string",
+            "const": "Stromlingo_FastSine"
+          }
+        }
+      }
+    },
+    {
+      "name": "query_version",
+      "description": "Version query. Sends 'Q' and waits for packet 0x0A VERSION. No reply means firmware that does not support the query.",
+      "route": "direct_serial",
+      "serial_command": "Q\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "packet_type": {
+            "const": "0x0A"
+          },
+          "firmware_major": {
+            "type": "integer"
+          },
+          "firmware_minor": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string",
+            "examples": [
+              "Stromlingo_FastSine 2027.1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "set_scan_mode",
+      "description": "Selects the scan mode. Sends 'M <mode> [samples_per_period]'. Reply: 0x02 ACK.",
+      "route": "direct_serial",
+      "serial_command": "M {mode} {samples_per_period}\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "0 = v1.2 trace-only sine (arccos dwell); 1 = v1.3 full-period sine (uniform-time phase cut). The control software uses 1 by default."
+          },
+          "samples_per_period": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 1024,
+            "multipleOf": 4,
+            "default": 512,
+            "description": "M, used in mode 1. The control software uses 4*Nx or 2*Nx, limited to 64..1024."
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_scan_parameters",
+      "description": "Sets resolution, line period and ADC settings. Sends 'C <nx> <ny> <line_period_us> <adc_prescaler> <adc_averaging>'. Reply: 0x02 ACK with the values actually in use. The firmware keeps the previous value for an out-of-range argument instead of reporting an error, so compare the ACK with the request.",
+      "route": "direct_serial",
+      "serial_command": "C {nx} {ny} {line_period_us} {adc_prescaler} {adc_averaging}\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "nx": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 256,
+            "multipleOf": 4,
+            "default": 128
+          },
+          "ny": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256,
+            "default": 128
+          },
+          "line_period_us": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 5000000,
+            "default": 50000,
+            "description": "Full line period (trace + retrace) in microseconds. Line rate (Hz) = 1000000 / line_period_us, i.e. 0.2 to 500 Hz."
+          },
+          "line_rate_hz": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 500,
+            "description": "Alternative to line_period_us: line_period_us = round(1000000 / line_rate_hz). The UI slider offers 0.5 to 155 Hz."
+          },
+          "adc_prescaler": {
+            "type": "integer",
+            "enum": [
+              16,
+              32,
+              64,
+              128
+            ],
+            "default": 32
+          },
+          "adc_averaging": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "default": 1
+          }
+        },
+        "required": [
+          "nx",
+          "ny"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_retrace_capture",
+      "description": "v1.2 mode only: also sample the FES during retrace. Sends 'R 0' or 'R 1'. Reply: 0x02 ACK (the ACK does not include the retrace flag).",
+      "route": "direct_serial",
+      "serial_command": "R {enabled}\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_phase_advance",
+      "description": "v1.2 mode only: X command phase advance in microseconds. Sends 'D <us>'. Reply: 0x02 ACK (the ACK does not include the advance).",
+      "route": "direct_serial",
+      "serial_command": "D {advance_us}\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "advance_us": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000,
+            "default": 0
+          }
+        },
+        "required": [
+          "advance_us"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "start_scan",
+      "description": "Starts a scan with the current configuration. Sends 'S'. The controller streams LINE (0x03) and optionally RETRACE (0x08) packets in v1.2 mode, or FULL PERIOD (0x09) packets in v1.3 mode, then DONE (0x04). The scanner moves during the scan.",
+      "route": "direct_serial",
+      "serial_command": "S\\n",
+      "requires_human_confirmation": true,
+      "confirmation_prompt": "Confirm the imaging mode (laser scanning or AFM) and that focus, stabilizer lock and, in AFM mode, the approach have been completed by the operator.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "human_confirmed": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true: the person confirmed the probe and sample state."
+          }
+        },
+        "required": [
+          "human_confirmed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "stop_scan",
+      "description": "Stops a running scan, or sets X = 0 and Y = 0 when idle. Sends 'E'. Reply: 0x04 DONE with reason 1.",
+      "route": "direct_serial",
+      "serial_command": "E\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_x_position",
+      "description": "Sets the X DAC while idle. Sends 'X <value>'. No reply. Moves the scanner.",
+      "route": "direct_serial",
+      "serial_command": "X {value}\\n",
+      "requires_human_confirmation": true,
+      "confirmation_prompt": "Tell the operator that the X position will be changed.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_y_position",
+      "description": "Sets the Y DAC while idle. Sends 'Y <value>'. No reply. Moves the scanner.",
+      "route": "direct_serial",
+      "serial_command": "Y {value}\\n",
+      "requires_human_confirmation": true,
+      "confirmation_prompt": "Tell the operator that the Y position will be changed.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_idle_fes_stream",
+      "description": "Turns the idle FES stream on or off. Sends 'F 1' or 'F 0'. Reply: 0x07 FES STATUS. The stream does not move X or Y.",
+      "route": "direct_serial",
+      "serial_command": "F {enabled}\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "configure_idle_fes_stream",
+      "description": "Sets the idle FES stream rate and averaging, and optionally enables it. Sends 'L <rate> [averaging] [enabled]'. Reply: 0x07 FES STATUS.",
+      "route": "direct_serial",
+      "serial_command": "L {rate_hz} {averaging} {enabled}\\n",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "rate_hz": {
+            "type": "integer",
+            "enum": [
+              100,
+              500,
+              1000,
+              2000
+            ],
+            "default": 1000
+          },
+          "averaging": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              4,
+              8
+            ],
+            "default": 1
+          },
+          "enabled": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "rate_hz"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_packets",
+      "description": "Reads and decodes packets from the controller as described in SERIAL_PROTOCOL.md (sync AA 55, type, length, payload, CRC-16).",
+      "route": "direct_serial",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Maximum time to wait. TBD: no protocol requirement."
+          },
+          "until_done": {
+            "type": "boolean",
+            "description": "If true, read until a DONE (0x04) packet or a disconnect."
+          }
+        },
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "0x01",
+                "0x02",
+                "0x03",
+                "0x04",
+                "0x06",
+                "0x07",
+                "0x08",
+                "0x09",
+                "0x0A"
+              ]
+            },
+            "crc_ok": {
+              "type": "boolean"
+            },
+            "payload": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "guide_ui_step",
+      "description": "Guided route: tell the person one step to perform in Strømlingo FastSine 2027.1 or on the instrument, then wait for their report.",
+      "route": "guided_ui",
+      "requires_human_confirmation": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "description": "Instruction, quoting button names exactly."
+          },
+          "human_hands_required": {
+            "type": "boolean",
+            "description": "True for physical steps: power, stabilizer, DIP switches, VCM Z/X, precision screws, probe loading, sample placement, approach."
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "export_results",
+      "description": "Guided route: ask the person to export the result from the Export panel of Strømlingo FastSine 2027.1. PNG and CSV include scan metadata.",
+      "route": "guided_ui",
+      "requires_human_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "PNG + Scale",
+              "Raw CSV",
+              "Gwyddion .gsf",
+              "Export Settings"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "x_ui_only_parameters": {
+    "turnaround_crop_percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20,
+      "default": 8,
+      "description": "v1.3 mode, applied by the control software when cutting full-period data; not a firmware command."
+    },
+    "continuous_scan": {
+      "type": "boolean",
+      "description": "Control software repeats the scan after DONE with reason 0."
+    }
+  },
+  "x_not_available": [
+    "Z axis control: no firmware command.",
+    "Approach: manual, with the precision screws.",
+    "Focus and stabilizer: hardware knobs and switch.",
+    "Error packets: the firmware has no error reply."
+  ]
+}
