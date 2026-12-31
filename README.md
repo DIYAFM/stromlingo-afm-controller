@@ -14,7 +14,40 @@ Teaching and research groups can read the controller code, change it and write t
 - `arduino/2025_Arduino_Firmware_for_HTML_Control.ino`: firmware for the HTML control interface (2025).
 - `arduino/legacy-java/`: earlier firmware for the Java control software.
 - `labview/`: educational LabVIEW example, with the VI and its project file.
+- `arduino/fastscan/`: Strømlingo FastSine firmware v1.3 for high-speed sinusoidal scanning, with precompiled Arduino Nano hex files.
+- `html-control/`: Strømlingo FastSine 2027.1, the browser control software for the FastSine firmware.
 - `LICENSE`: Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+## Strømlingo FastSine 2027.1: fast-scan Chrome control software
+
+Strømlingo FastSine 2027.1 is the browser control software for the Strømlingo DIY AFM with the classic Arduino Nano controller. It runs locally in desktop Google Chrome or Microsoft Edge on Windows, macOS and Linux through the Web Serial API. No installation is required. Firefox and Safari do not support Web Serial.
+
+Together with the Strømlingo FastSine firmware v1.3, it replaces the 9600-baud text communication of the earlier HTML-control firmware with a 1,000,000-baud binary protocol. The firmware drives the X axis with a continuous sinusoidal waveform and samples the focus error signal at uniform time intervals over the full sine period. The control software then finds the turnaround phase lag and cuts aligned trace, retrace and difference images. It also provides a live focus error signal plot with a guided Focus and Stabilizer Assistant, DVD track calibration, optional retrace capture, and export to CSV, PNG and Gwyddion .gsf.
+
+Recommended scan settings stated in the accompanying documentation: up to 15 Hz line rate at 256 x 256 pixels and up to 20 Hz at 128 x 128 pixels.
+
+### Files
+
+- `html-control/Stromlingo_FastSine_2027.1.html`: single-file control software, Strømlingo FastSine 2027.1.
+- `arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`: FastSine firmware v1.3 source for the Arduino Nano (ATmega328P).
+- `arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_newboot.hex`: compiled for the Nano with the new bootloader (upload at 115200 baud).
+- `arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_oldboot.hex`: compiled for the Nano with the old bootloader (upload at 57600 baud).
+
+### Flash the firmware
+
+1. Connect the Arduino Nano to the computer with a USB cable.
+2. Either open `arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino` in the Arduino IDE, select **Tools > Board > Arduino Nano**, choose the processor (ATmega328P, or ATmega328P (Old Bootloader) if uploading fails), select the serial port and click **Upload**.
+3. or upload a precompiled hex file with the Arduino IDE or avrdude, using the file that matches the bootloader of your Nano.
+4. Flashing is needed only once. Close the Arduino IDE Serial Monitor before opening the control software, because only one program can use the serial port at a time.
+
+### Run the control software
+
+1. Download `html-control/Stromlingo_FastSine_2027.1.html` and open it in desktop Chrome or Edge.
+2. Keep the baud rate selector at **1,000,000 baud**.
+3. Click **Connect USB** and select the Arduino Nano serial port.
+4. After the Nano resets, the status badge shows the connection and the firmware badge shows **FW: v1.3**. The live focus error signal starts automatically.
+5. Use the Focus and Stabilizer Assistant to align the focus, then set the resolution and line rate in **Scan Control** and click **Start Scan**.
+6. Without hardware, click **Simulator** to try the interface offline.
 
 ## The instrument at a glance
 
