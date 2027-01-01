@@ -3,7 +3,7 @@
 //
 // What it does:
 //   1. Opens the serial port at 1,000,000 baud, 8N1 (browser asks the user to choose the port).
-//   2. Waits 1600 ms for the Arduino Nano reset (same delay as Strømlingo FastSine 2027.1).
+//   2. Waits 1600 ms for the Arduino Nano reset (same delay as Strømlingo FastSine 2027.1.1).
 //   3. Sends "V" (ID handshake) and prints the 0x01 INFO packet.
 //   4. Sends "Q" (version query) and prints the 0x0A VERSION packet.
 //   5. Prints every further packet it receives (for example the idle FES stream, 0x06).
@@ -12,7 +12,7 @@
 //
 // How to run: serve this file and an HTML page from a local web server or open a page that loads it
 // as a module, and call connectStromlingo() from a button click (Web Serial requires a user gesture).
-// Use desktop Google Chrome or Microsoft Edge. Close Strømlingo FastSine 2027.1 first, because only
+// Use desktop Google Chrome or Microsoft Edge. Close Strømlingo FastSine 2027.1.1 first, because only
 // one program can use the serial port at a time.
 //
 // Protocol (see ../SERIAL_PROTOCOL.md, relative to this file):
