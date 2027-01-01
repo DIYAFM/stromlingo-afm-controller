@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-This repository contains the open-source controller code for the Strømlingo DIY AFM: the Strømlingo FastSine 2027.1 browser control software and the Strømlingo FastSine firmware v1.3 for high-speed sinusoidal scanning.
+This repository contains the open-source controller code for the Strømlingo DIY AFM: the Strømlingo FastSine 2027.1.1 browser control software and the Strømlingo FastSine firmware v1.3 for high-speed sinusoidal scanning.
 
 ## AI agent documentation
 
@@ -15,7 +15,7 @@ These materials are provided as documentation. Users must supervise the instrume
 
 ## Control software and firmware
 
-- Control software: [html-control/Stromlingo_FastSine_2027.1.html](html-control/Stromlingo_FastSine_2027.1.html), a single HTML file for desktop Google Chrome or Microsoft Edge.
+- Control software: [html-control/Stromlingo_FastSine_2027.1.1.html](html-control/Stromlingo_FastSine_2027.1.1.html), a single HTML file for desktop Google Chrome or Microsoft Edge.
 - Firmware source: [arduino/fastscan/Stromlingo_FastSine_v1.3/](arduino/fastscan/Stromlingo_FastSine_v1.3/).
 - Precompiled firmware: [arduino/fastscan/precompiled/](arduino/fastscan/precompiled/), with separate hex files for the new and old bootloaders.
 
