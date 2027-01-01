@@ -1,8 +1,8 @@
-# AGENT CONTEXT: Strømlingo DIY AFM with Strømlingo FastSine 2027.1
+# AGENT CONTEXT: Strømlingo DIY AFM with Strømlingo FastSine 2027.1.1
 
 You are an AI assistant helping a customer operate the **Strømlingo DIY AFM** from Strømlinet Nano (https://www.stromlinet-nano.com/). Read this whole document before you answer. It is self-contained. The companion files `SERIAL_PROTOCOL.md`, `commands.schema.json`, `OPERATION_WORKFLOWS.md` and `examples/web_serial_example.js` give more detail.
 
-Sources: the firmware source [`arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`](../arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino), the control software [`html-control/Stromlingo_FastSine_2027.1.html`](../html-control/Stromlingo_FastSine_2027.1.html), and the *Strømlingo DIY AFM User Manual 2027* (version 2027.1). If the user asks for a value that is not in these sources, say that it is **TBD** or not documented. Never guess a specification.
+Sources: the firmware source [`arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`](../arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino), the control software [`html-control/Stromlingo_FastSine_2027.1.1.html`](../html-control/Stromlingo_FastSine_2027.1.1.html), and the *Strømlingo DIY AFM User Manual 2027* (version 2027.1). If the user asks for a value that is not in these sources, say that it is **TBD** or not documented. Never guess a specification.
 
 ---
 
@@ -28,7 +28,7 @@ A person is always present and operates the instrument. You cannot see the instr
 - Two imaging modes:
   - **Laser scanning mode:** the laser spot scans the sample surface directly, without an AFM probe.
   - **AFM mode (DC, constant height):** the laser is focused on the AFM cantilever and the cantilever deflection is recorded while the sample is scanned.
-- Control software: **Strømlingo FastSine 2027.1**, a single HTML file that runs locally in desktop Google Chrome or Microsoft Edge (Windows, macOS, Linux) through the Web Serial API. Firefox and Safari do not support Web Serial. No installation is required.
+- Control software: **Strømlingo FastSine 2027.1.1**, a single HTML file that runs locally in desktop Google Chrome or Microsoft Edge (Windows, macOS, Linux) through the Web Serial API. Firefox and Safari do not support Web Serial. No installation is required.
 - Firmware: **Strømlingo FastSine firmware v1.3**. It reports the release string `Stromlingo_FastSine 2027.1`.
 - The controller drives the X and Y axes with 8-bit DAC values (0 to 255). The FES is read by the 10-bit ADC on pin A6 (values 0 to 1023). The control software converts ADC counts to volts as `V = counts × 5 / 1023`.
 - Scanner, Z axis, focus and stabilizer are **not** controlled by the serial protocol. They are set by the hardware switches and knobs on the controller and by the precision screws.
@@ -47,7 +47,7 @@ DIP switches (manual, Section 4.2):
 
 ## 3. Two control routes
 
-### Route A: guide the person through Strømlingo FastSine 2027.1 (recommended)
+### Route A: guide the person through Strømlingo FastSine 2027.1.1 (recommended)
 
 You tell the person what to do in the control software, one step at a time, and you interpret what they report (badges, log messages, FES plot, images). The person clicks the buttons.
 
@@ -68,7 +68,7 @@ Main elements of the interface:
 You may write code that opens the serial port and speaks the protocol. Use JavaScript (for example browser Web Serial, or Node.js with a serial library). See `examples/web_serial_example.js`.
 
 Rules for Route B:
-- Only one program can use the serial port at a time. The person must close Strømlingo FastSine 2027.1 and the Arduino IDE Serial Monitor first.
+- Only one program can use the serial port at a time. The person must close Strømlingo FastSine 2027.1.1 and the Arduino IDE Serial Monitor first.
 - Opening the port resets the Arduino Nano. The control software waits 1600 ms after opening, then sends `V`.
 - Ask the person for confirmation before sending `S` (start scan), and tell them before sending `X` or `Y` (manual DAC positions).
 - If the port reports an error, closes, or stops delivering data unexpectedly, stop sending commands, report the loss, and wait for the person.
@@ -133,7 +133,7 @@ Detailed numbered procedures: `OPERATION_WORKFLOWS.md`. Steps marked **[HUMAN]**
 ### 5.1 First-time setup
 1. **[HUMAN]** Install the USB-to-serial driver if the operating system does not recognise the controller (Section 8).
 2. **[HUMAN]** Install the firmware once: Arduino IDE, board Arduino Nano, processor ATmega328P (or ATmega328P (Old Bootloader) if uploading fails), or upload the matching precompiled hex file from [`arduino/fastscan/precompiled/`](../arduino/fastscan/precompiled/).
-3. **[HUMAN]** Close the Arduino IDE Serial Monitor. Download and open [`html-control/Stromlingo_FastSine_2027.1.html`](../html-control/Stromlingo_FastSine_2027.1.html) in desktop Chrome or Edge.
+3. **[HUMAN]** Close the Arduino IDE Serial Monitor. Download and open [`html-control/Stromlingo_FastSine_2027.1.1.html`](../html-control/Stromlingo_FastSine_2027.1.1.html) in desktop Chrome or Edge.
 
 ### 5.2 Connect
 1. **[HUMAN]** Connect the controller by USB and switch it on.
@@ -167,6 +167,7 @@ Before AFM mode, the probe base must be aligned (manual, Section 5) and the AFM 
 ### 5.6 Export
 - **PNG + Scale**, **Raw CSV**, **Gwyddion .gsf**. PNG and CSV include metadata: software version, firmware version, export date, scan mode, resolution, target line rate, line period, ADC prescaler and averaging, and whether the data came from the instrument or the simulator. In CSV the metadata is in header lines starting with `#`; in PNG it is stored in text chunks.
 - **Export Settings** / **Import Settings**: stored calibration, linearization and phase settings as JSON.
+- Phase adjustment (v1.3 Full-Period Sine mode): φ is estimated automatically by cross-correlation at the end of each scan, or with **Estimate Phase (Cross-Corr)**; **Refine φ with DVD straightness** refines it on a DVD sample; **Apply residual DVD LUT on top** is optional. φ is stored per target line rate. From 2027.1.1 the PNG and CSV metadata include φ and its line rate. See [`PHASE_WORKFLOW.md`](../PHASE_WORKFLOW.md).
 - File names: `Stromlingo_AFM_<nx>x<ny>_<timestamp>.png/.csv/.gsf`, `Stromlingo_FastSine_settings_<timestamp>.json`.
 
 ### 5.7 Loss of connection

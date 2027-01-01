@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.stromlinet-nano.com/schemas/stromlingo-fastsine-2027.1-commands.schema.json",
-  "title": "Strømlingo DIY AFM: AI agent operations for Strømlingo FastSine firmware v1.3 and control software 2027.1",
-  "description": "Tool definitions for an AI agent that operates the Strømlingo DIY AFM. Each tool maps to an ASCII serial command of the firmware or to a step in the Strømlingo FastSine 2027.1 control software. Limits are taken from arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino and html-control/Stromlingo_FastSine_2027.1.html (paths relative to the repository root). Tools marked requires_human_confirmation must not be executed until a person has confirmed the probe and sample state. The firmware has no Z or approach command.",
+  "title": "Strømlingo DIY AFM: AI agent operations for Strømlingo FastSine firmware v1.3 and control software 2027.1.1",
+  "description": "Tool definitions for an AI agent that operates the Strømlingo DIY AFM. Each tool maps to an ASCII serial command of the firmware or to a step in the Strømlingo FastSine 2027.1.1 control software. Limits are taken from arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino and html-control/Stromlingo_FastSine_2027.1.1.html (paths relative to the repository root). Tools marked requires_human_confirmation must not be executed until a person has confirmed the probe and sample state. The firmware has no Z or approach command.",
   "x_serial": {
     "baud_rate": 1000000,
     "data_bits": 8,
@@ -474,7 +474,7 @@
     },
     {
       "name": "guide_ui_step",
-      "description": "Guided route: tell the person one step to perform in Strømlingo FastSine 2027.1 or on the instrument, then wait for their report.",
+      "description": "Guided route: tell the person one step to perform in Strømlingo FastSine 2027.1.1 or on the instrument, then wait for their report.",
       "route": "guided_ui",
       "requires_human_confirmation": true,
       "input_schema": {
@@ -497,7 +497,7 @@
     },
     {
       "name": "export_results",
-      "description": "Guided route: ask the person to export the result from the Export panel of Strømlingo FastSine 2027.1. PNG and CSV include scan metadata.",
+      "description": "Guided route: ask the person to export the result from the Export panel of Strømlingo FastSine 2027.1.1. PNG and CSV include scan metadata.",
       "route": "guided_ui",
       "requires_human_confirmation": false,
       "input_schema": {

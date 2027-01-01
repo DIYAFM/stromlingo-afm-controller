@@ -1,4 +1,4 @@
-# Operation workflows: Strømlingo DIY AFM with Strømlingo FastSine 2027.1
+# Operation workflows: Strømlingo DIY AFM with Strømlingo FastSine 2027.1.1
 
 Strømlinet Nano · https://www.stromlinet-nano.com/
 
@@ -18,7 +18,7 @@ These procedures follow the *Strømlingo DIY AFM User Manual 2027* (version 2027
    2. Source code: open [`arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`](../arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino) in the Arduino IDE, select **Tools > Board > Arduino Nano**, choose the processor (ATmega328P, or ATmega328P (Old Bootloader) if uploading fails), select the serial port and click **Upload**.
    3. Or precompiled: upload [`arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_newboot.hex`](../arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_newboot.hex) (new bootloader, 115200 baud) or [`arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_oldboot.hex`](../arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_oldboot.hex) (old bootloader, 57600 baud). If the upload fails, try the other file.
 5. **[HUMAN]** Close the Serial Monitor of the Arduino IDE.
-6. **[HUMAN]** Download and open [`html-control/Stromlingo_FastSine_2027.1.html`](../html-control/Stromlingo_FastSine_2027.1.html) in desktop Google Chrome or Microsoft Edge. The startup screen fades after about 1.5 seconds or when clicked.
+6. **[HUMAN]** Download and open [`html-control/Stromlingo_FastSine_2027.1.1.html`](../html-control/Stromlingo_FastSine_2027.1.1.html) in desktop Google Chrome or Microsoft Edge. The startup screen fades after about 1.5 seconds or when clicked.
 7. **[HUMAN]** Connect the controller by USB and switch it on.
 8. Keep the baud rate selector at **1,000,000 baud**.
 9. **[HUMAN]** Click **Connect USB** and select the serial port of the Arduino Nano.
@@ -82,6 +82,12 @@ The approach is always done by the person. The firmware has no Z or approach com
 4. **[HUMAN]** Click **Start Scan**. The image builds line by line. **Continuous scan** repeats the scan automatically.
 5. Click **Stop** to end the scan.
 6. View the result: colour map, Auto Contrast, Line Flatten and Plane Level change only the display. Use the Full-Period Sine & Phase Cut panel (v1.3) or the X Linearization and Phase panel (DVD) as needed.
+7. Phase adjustment in v1.3 Full-Period Sine mode (see also [`PHASE_WORKFLOW.md`](../PHASE_WORKFLOW.md)). If the image looks distorted, or trace and retrace do not overlap, the phase lag φ needs adjusting:
+   - When the scan finishes, the control software estimates φ automatically by cross-correlation. To repeat it, click **Estimate Phase (Cross-Corr)** in the **Full-Period Sine & Phase Cut (v1.3)** panel.
+   - For a DVD sample, tick **Refine φ with DVD straightness**.
+   - Check the **Trace (phase-cut)**, **Retrace (phase-cut)** and **Difference (T − R)** images, and the **Trace vs Retrace mismatch** value. **Re-cut** repeats the cut with the current φ.
+   - Optional: tick **Apply residual DVD LUT on top** to remove a small remaining track bend.
+   - φ is stored separately for each target line rate. Repeat the estimate for every line rate that is used. **Clear Stored φ** deletes all stored values.
 
 Direct serial control, v1.3 mode: `M 1 <M>`, `C <nx> <ny> <line_us> <presc> <avg>`, check both ACKs, then, after confirmation, `S`. Stop with `E`.
 
@@ -107,7 +113,7 @@ Direct serial control, v1.2 mode: `M 0`, `R <0|1>`, `D <us>`, `C ...`, check ACK
 4. **Export Settings**: `Stromlingo_FastSine_settings_<timestamp>.json` with stored calibration, linearization and phase settings.
 5. **Import Settings**: restores a settings file and reloads the page.
 
-Metadata includes software version, firmware version, export date, scan mode, resolution, target line rate, line period, ADC prescaler and averaging, and the source (instrument or simulator).
+Metadata includes software version, firmware version, export date, scan mode, resolution, target line rate, line period, ADC prescaler and averaging, and the source (instrument or simulator). From 2027.1.1, PNG and CSV metadata also include the phase lag φ (µs, degrees, samples), how φ was obtained, the line rate it belongs to, whether the residual DVD LUT was applied, the trace/retrace correlation, and the stored φ for each line rate.
 
 Direct serial control: the agent can save the decoded samples itself. Record the same metadata (firmware version from `Q`, nx, ny, line period, ADC settings, scan mode, M) with the data.
 

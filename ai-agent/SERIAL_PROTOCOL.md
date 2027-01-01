@@ -1,8 +1,8 @@
 # Serial protocol: Strømlingo FastSine firmware v1.3
 
-Strømlinet Nano · Strømlingo DIY AFM · Control software Strømlingo FastSine 2027.1
+Strømlinet Nano · Strømlingo DIY AFM · Control software Strømlingo FastSine 2027.1.1
 
-This specification is derived from the firmware source [`arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`](../arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino) and checked against the packet parser of [`html-control/Stromlingo_FastSine_2027.1.html`](../html-control/Stromlingo_FastSine_2027.1.html). Line references are to the firmware source. Items that cannot be settled from the code alone are marked **verify**.
+This specification is derived from the firmware source [`arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`](../arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino) and checked against the packet parser of [`html-control/Stromlingo_FastSine_2027.1.1.html`](../html-control/Stromlingo_FastSine_2027.1.1.html). Line references are to the firmware source. Items that cannot be settled from the code alone are marked **verify**.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Strømlinet Nano · https://www.stromlinet-nano.com/ · Firmware and control software: [repository overview](../README.md)
 
-Version 2027.1 · January 2027
+Version 2027.1.1 · January 2027
 
 ## What this folder is
 
@@ -11,19 +11,19 @@ This folder is a context pack for customers who want to use their own AI agent (
 It gives the AI agent everything it needs to help operate the instrument safely:
 
 - what the instrument is and how it is controlled;
-- how to guide a person through the Strømlingo FastSine 2027.1 control software, step by step;
+- how to guide a person through the Strømlingo FastSine 2027.1.1 control software, step by step;
 - the byte-level serial protocol of the Strømlingo FastSine firmware v1.3, for agents that write their own control code;
 - the valid ranges of all scan parameters;
 - the safety rules, including which steps only a person may do;
 - how to read the signals and packets, and how to troubleshoot common problems, including USB driver and serial port problems.
 
-All commands, packet layouts, values and limits in this pack were taken from the firmware source code ([`arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`](../arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino)), the control software ([`html-control/Stromlingo_FastSine_2027.1.html`](../html-control/Stromlingo_FastSine_2027.1.html)) and the *Strømlingo DIY AFM User Manual 2027* (version 2027.1). Where something is not defined in these sources, it is marked **TBD**. Points that could not be settled from the code alone are marked **verify**.
+All commands, packet layouts, values and limits in this pack were taken from the firmware source code ([`arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`](../arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino)), the control software ([`html-control/Stromlingo_FastSine_2027.1.1.html`](../html-control/Stromlingo_FastSine_2027.1.1.html)) and the *Strømlingo DIY AFM User Manual 2027* (version 2027.1). Where something is not defined in these sources, it is marked **TBD**. Points that could not be settled from the code alone are marked **verify**.
 
 ## Related files in this repository
 
 The paths below are relative to the repository root.
 
-- Control software: [`html-control/Stromlingo_FastSine_2027.1.html`](../html-control/Stromlingo_FastSine_2027.1.html). Download this file and open it in desktop Chrome or Edge.
+- Control software: [`html-control/Stromlingo_FastSine_2027.1.1.html`](../html-control/Stromlingo_FastSine_2027.1.1.html). Download this file and open it in desktop Chrome or Edge.
 - Firmware source: [`arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino`](../arduino/fastscan/Stromlingo_FastSine_v1.3/Stromlingo_FastSine_v1.3.ino).
 - Precompiled firmware: [`arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_newboot.hex`](../arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_newboot.hex) and [`arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_oldboot.hex`](../arduino/fastscan/precompiled/Stromlingo_FastSine_v1.3_nano_oldboot.hex).
 
@@ -43,8 +43,8 @@ The paths below are relative to the repository root.
 1. **Attach the files.** Upload all files of this folder (including `examples/`) to your AI agent and ask it to read `AGENT_CONTEXT.md` first. This works with agents that accept file attachments.
 2. **Or paste the system prompt.** Open `AGENT_CONTEXT.md`, copy its full text, and paste it as the system prompt or as the first message of the conversation. Then attach `SERIAL_PROTOCOL.md` and `commands.schema.json` if the agent will write control code.
 3. Tell the agent which route you want:
-   - **Guided operation:** the agent tells you, step by step, what to click in Strømlingo FastSine 2027.1, and you do it.
-   - **Direct serial control:** the agent writes code that talks to the controller over the serial port. Only one program can use the serial port at a time, so close Strømlingo FastSine 2027.1 first.
+   - **Guided operation:** the agent tells you, step by step, what to click in Strømlingo FastSine 2027.1.1, and you do it.
+   - **Direct serial control:** the agent writes code that talks to the controller over the serial port. Only one program can use the serial port at a time, so close Strømlingo FastSine 2027.1.1 first.
 
 ## Human-in-the-loop safety statement
 
